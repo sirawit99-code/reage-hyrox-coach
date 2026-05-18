@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReAge MVP Prototype</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #121212;
+      --surface-2: #1c1b1b;
+      --surface-3: #242424;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f2eeee;
+      --muted: #aeb9bb;
+      --soft: #6f7b7e;
+      --cyan: #48eefd;
+      --cyan-2: #00d1e0;
+      --green: #8fdcca;
+      --amber: #ffbf69;
+      --red: #ff8f86;
+      --shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(72, 238, 253, 0.08), transparent 34rem),
+        linear-gradient(180deg, #111 0%, #070707 100%);
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus {
+      outline: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid rgba(72, 238, 253, 0.72);
+      outline-offset: 2px;
+    }
+
+    .app {
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: rgba(10, 10, 10, 0.92);
+      border-inline: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(18, 18, 18, 0.84);
+      backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(72, 238, 253, 0.22), rgba(143, 220, 202, 0.08));
+      border: 1px solid rgba(72, 238, 253, 0.32);
+      color: var(--cyan);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    button.avatar {
+      padding: 0;
+    }
+
+    .logo {
+      margin: 0;
+      color: var(--cyan);
+      font-size: 31px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(72, 238, 253, 0.08);
+      color: var(--cyan);
+      border: 1px solid rgba(72, 238, 253, 0.22);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lang-toggle button {
+      min-width: 34px;
+      height: 30px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: 0.04em;
+    }
+
+    .lang-toggle button.active {
+      color: #052629;
+      background: var(--cyan);
+    }
+
+    main {
+      padding: 20px 18px 112px;
+    }
+
+    .screen {
+      display: none;
+      animation: fade 180ms ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    h2, h3, p {
+      margin-top: 0;
+    }
+
+    .headline {
+      margin-bottom: 16px;
+      font-size: 30px;
+      line-height: 36px;
+      font-weight: 800;
+    }
+
+    .subtle {
+      color: var(--muted);
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(28, 28, 28, 0.86), rgba(14, 14, 14, 0.9));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card.pad {
+      padding: 20px;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: -70px -80px auto auto;
+      width: 180px;
+      height: 180px;
+      background: rgba(72, 238, 253, 0.13);
+      filter: blur(54px);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .metric-xl {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-xl strong {
+      color: var(--cyan);
+      font-size: 46px;
+      line-height: 52px;
+      font-weight: 850;
+    }
+
+    .metric-xl span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .ring {
+      --value: 88;
+      width: 134px;
+      aspect-ratio: 1;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at center, #111 0 55%, transparent 56%),
+        conic-gradient(var(--cyan) calc(var(--value) * 1%), rgba(255, 255, 255, 0.11) 0);
+      filter: drop-shadow(0 0 18px rgba(72, 238, 253, 0.14));
+    }
+
+    .ring-inner {
+      width: 104px;
+      aspect-ratio: 1;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: #111;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+
+    .ring-inner strong {
+      display: block;
+      font-size: 32px;
+      line-height: 34px;
+      font-weight: 850;
+    }
+
+    .ring-inner span {
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--green);
+      background: rgba(143, 220, 202, 0.08);
+      border: 1px solid rgba(143, 220, 202, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .chip.amber {
+      color: var(--amber);
+      background: rgba(255, 191, 105, 0.08);
+      border-color: rgba(255, 191, 105, 0.26);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini {
+      min-height: 118px;
+      padding: 16px;
+    }
+
+    .stat-box {
+      min-height: 116px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mini-icon {
+      color: var(--cyan);
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .mini-value {
+      font-size: 30px;
+      line-height: 34px;
+      font-weight: 780;
+    }
+
+    .mini-label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: var(--w, 50%);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+    }
+
+    .coach-card {
+      border-color: rgba(72, 238, 253, 0.32);
+      background:
+        linear-gradient(135deg, rgba(72, 238, 253, 0.12), transparent 42%),
+        linear-gradient(145deg, rgba(24, 24, 24, 0.92), rgba(13, 13, 13, 0.94));
+    }
+
+    .coach-card p {
+      margin-bottom: 0;
+      font-size: 20px;
+      line-height: 29px;
+      font-weight: 650;
+    }
+
+    .coach-card b {
+      color: var(--cyan);
+    }
+
+    .chart {
+      height: 132px;
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      padding: 12px 4px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .chart i {
+      flex: 1;
+      min-width: 0;
+      height: var(--h, 35%);
+      border-radius: 4px 4px 0 0;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .chart i.hot {
+      background: linear-gradient(180deg, var(--cyan), rgba(72, 238, 253, 0.35));
+      box-shadow: 0 0 24px rgba(72, 238, 253, 0.16);
+    }
+
+    .line-chart {
+      height: 126px;
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .line-chart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .btn {
+      min-height: 46px;
+      border-radius: 12px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #052629;
+      background: var(--cyan);
+      font-weight: 850;
+      box-shadow: 0 12px 34px rgba(72, 238, 253, 0.18);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .item-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(72, 238, 253, 0.09);
+      color: var(--cyan);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .item h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    .item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .item strong {
+      color: var(--cyan);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: rgba(72, 238, 253, 0.45);
+      box-shadow: 0 0 0 3px rgba(72, 238, 253, 0.09);
+    }
+
+    .field select option {
+      color: #111;
+    }
+
+    .slider-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .range-line {
+      display: grid;
+      grid-template-columns: 82px 1fr 34px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-line span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input[type="range"] {
+      accent-color: var(--cyan);
+    }
+
+    .prompt-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .prompt {
+      min-height: 44px;
+      padding: 12px 14px;
+      text-align: left;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 13px;
+    }
+
+    .chatbar {
+      position: sticky;
+      bottom: 94px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 10px;
+      border-radius: 999px;
+      background: rgba(18, 18, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+    }
+
+    .chatbar input {
+      min-width: 0;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      padding-left: 12px;
+    }
+
+    .chatbar button {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--cyan);
+      color: #06262a;
+      font-weight: 900;
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 30;
+      width: min(430px, 100vw);
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 10px 10px 14px;
+      background: rgba(24, 24, 24, 0.94);
+      border-top: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      backdrop-filter: blur(22px);
+    }
+
+    .nav button {
+      min-height: 58px;
+      border-radius: 14px;
+      color: var(--soft);
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 10px;
+      line-height: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .nav b {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav button.active {
+      color: var(--cyan);
+      background: rgba(72, 238, 253, 0.1);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      z-index: 40;
+      width: min(386px, calc(100vw - 36px));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      padding: 13px 16px;
+      border-radius: 14px;
+      color: var(--text);
+      background: rgba(18, 18, 18, 0.95);
+      border: 1px solid rgba(72, 238, 253, 0.28);
+      box-shadow: var(--shadow);
+      pointer-events: none;
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 360px) {
+      main {
+        padding-inline: 14px;
+      }
+
+      .headline {
+        font-size: 26px;
+        line-height: 32px;
+      }
+
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .ring {
+        width: 126px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <button class="avatar" data-profile="top" aria-label="เปิดโปรไฟล์สุขภาพ">A</button>
+        <h1 class="logo">วันนี้</h1>
+      </div>
+      <div class="top-actions">
+        <div class="lang-toggle" aria-label="Language">
+          <button class="active" data-lang="th">TH</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" data-action="report" aria-label="เปิดรายงานรายสัปดาห์">▦</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="today" class="screen active" data-title-th="วันนี้" data-title-en="ReAge">
+        <div class="section card hero-card">
+          <p class="eyebrow">ความพร้อมวันนี้</p>
+          <div class="split">
+            <div>
+              <div class="metric-xl"><strong id="readyValue">88</strong><span>/100</span></div>
+              <div class="chips">
+                <span class="chip">พร้อมสูง</span>
+                <span class="chip">เสี่ยงเจ็บต่ำ</span>
+              </div>
+              <p class="subtle" style="margin:16px 0 0;">ระบบประสาทและกล้ามเนื้อฟื้นตัวดี วันนี้เหมาะกับการซ้อมแบบ hybrid ที่ควบคุมความหนัก</p>
+            </div>
+            <div class="ring" style="--value:88">
+              <div class="ring-inner"><strong>88</strong><span>พร้อม</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">แผนวันนี้</p>
+          <h2 class="headline">Zone 2 + เสริมความมั่นคงของแรง</h2>
+          <p class="subtle">Zone 2 45 นาที ตามด้วย strength 3 บล็อก คุม RPE ต่ำกว่า 7 และหยุดวิ่งถ้าอาการเจ็บเท้าเพิ่มขึ้น</p>
+          <div class="btn-row">
+            <button class="btn" data-go="train">เริ่มแผน</button>
+            <button class="btn secondary" data-checkin>เช็กอิน</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <p class="eyebrow">ข้อมูลร่างกายหลัก</p>
+          <div class="grid-2">
+            <div class="card mini">
+              <div class="mini-top"><span class="mini-icon">◇</span><span class="chip">ฟื้นตัว</span></div>
+              <div class="mini-value">92</div>
+              <div class="mini-label">คะแนนฟื้นตัว</div>
+              <div class="bar"><i style="--w:92%"></i></div>
+            </div>
+            <div class="card mini">
+              <div class="mini-top"><span class="mini-icon">◐</span><span class="chip amber">นอน</span></div>
+              <div class="mini-value">84</div>
+              <div class="mini-label">คุณภาพการนอน</div>
+              <div class="bar"><i style="--w:84%"></i></div>
+            </div>
+            <div class="card mini">
+              <div class="mini-top"><span class="mini-icon">⌁</span><span class="chip">HRV</span></div>
+              <div class="mini-value">74 ms</div>
+              <div class="mini-label">+4% จากค่าฐาน</div>
+            </div>
+            <div class="card mini">
+              <div class="mini-top"><span class="mini-icon">♡</span><span class="chip amber">RHR</span></div>
+              <div class="mini-value">48</div>
+              <div class="mini-label">อยู่ในช่วงนักกีฬา</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section card pad coach-card">
+          <p><b>อินไซต์ระบบประสาท.</b> วันนี้ร่างกายอยู่ในจังหวะที่ดี เพิ่ม mobility ช่วงเย็นเพื่อช่วยรักษาการฟื้นตัวของพรุ่งนี้</p>
+        </div>
+
+        <div class="section card pad">
+          <div class="split">
+            <div>
+              <p class="eyebrow">ข้อมูลสุขภาพส่วนตัว</p>
+              <h2 style="margin-bottom:8px;" id="profileSummary">Art, 45 ปี - เป้าหมาย HYROX + ลด biological age</h2>
+              <p class="subtle">ข้อมูลนี้ช่วยให้ AI Coach ปรับคำแนะนำให้เหมาะกับอายุ เป้าหมาย ระดับฟิตเนส และข้อจำกัดของแต่ละคน</p>
+            </div>
+            <button class="icon-btn" data-profile="edit" aria-label="แก้ไขข้อมูลสุขภาพ">›</button>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">เช็กอินเร็ว</p>
+          <div class="slider-row">
+            <label class="range-line"><span>ล้า/ตึง</span><input id="soreness" type="range" min="0" max="10" value="3"><span id="sorenessOut">3</span></label>
+            <label class="range-line"><span>เครียด</span><input id="stress" type="range" min="0" max="10" value="4"><span id="stressOut">4</span></label>
+            <label class="range-line"><span>เจ็บ</span><input id="pain" type="range" min="0" max="10" value="1"><span id="painOut">1</span></label>
+          </div>
+          <button class="btn" style="width:100%; margin-top:16px;" data-save="บันทึกเช็กอินแล้ว">บันทึกเช็กอิน</button>
+        </div>
+      </section>
+
+      <section id="recovery" class="screen" data-title-th="ฟื้นตัว" data-title-en="Recovery">
+        <div class="section" style="text-align:center;">
+          <div class="ring" style="--value:88; width:220px; margin:18px auto;">
+            <div class="ring-inner" style="width:172px;"><strong style="font-size:42px;">88%</strong><span>พร้อม</span></div>
+          </div>
+          <h2 class="headline" style="margin-bottom:8px;">ร่างกายอยู่ในสภาวะดี</h2>
+          <p class="subtle">ระบบพักฟื้นทำงานเด่น การฟื้นตัวดี แต่ควรรักษาแนวโน้มนี้ด้วยการคุมความหนัก</p>
+        </div>
+
+        <div class="section card pad">
+          <div class="split">
+            <div>
+              <p class="eyebrow">สถานะระบบ</p>
+              <h2 style="margin-bottom:8px;">ระบบประสาท: สมดุล</h2>
+              <p class="subtle">แนวโน้ม HRV ใน 24 ชั่วโมงล่าสุดยังนิ่งและฟื้นตัวได้ดี</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="mini-value" style="color:var(--cyan);">92</div>
+              <div class="mini-label">ฟื้นตัว</div>
+            </div>
+          </div>
+          <div class="chart" aria-label="HRV trend chart">
+            <i style="--h:28%"></i><i style="--h:40%"></i><i style="--h:48%"></i><i class="hot" style="--h:60%"></i><i style="--h:46%"></i><i style="--h:34%"></i><i style="--h:27%"></i>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <div class="split">
+            <h2 style="margin:0;">คุณภาพการนอน</h2>
+            <strong class="subtle">7h 42m</strong>
+          </div>
+          <div class="field">
+            <label>หลับลึก <span style="float:right; color:var(--text);">1h 42m</span></label>
+            <div class="bar"><i style="--w:32%"></i></div>
+          </div>
+          <div class="field">
+            <label>REM <span style="float:right; color:var(--text);">2h 15m</span></label>
+            <div class="bar"><i style="--w:43%; background:var(--amber);"></i></div>
+          </div>
+          <div class="field">
+            <label>หลับตื้น <span style="float:right; color:var(--text);">3h 45m</span></label>
+            <div class="bar"><i style="--w:62%; background:#6f8b8d;"></i></div>
+          </div>
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="card mini"><div class="mini-label">ประสิทธิภาพ</div><div class="mini-value">96%</div></div>
+            <div class="card mini"><div class="mini-label">เวลาหลับ</div><div class="mini-value">12m</div></div>
+          </div>
+        </div>
+
+        <div class="section card pad coach-card">
+          <p><b>คำแนะนำการฟื้นตัว.</b> ถ้าซ้อมวันนี้ให้ซ้อมก่อนเย็น และลดความหนักพรุ่งนี้ถ้านอนต่ำกว่า 7 ชั่วโมง</p>
+        </div>
+      </section>
+
+      <section id="coach" class="screen" data-title-th="โค้ช" data-title-en="Coach">
+        <div class="section" style="text-align:center; padding-top:10px;">
+          <div class="ring" style="--value:76; width:174px; margin:10px auto 22px;">
+            <div class="ring-inner" style="width:132px;"><strong>AI</strong><span>โค้ช</span></div>
+          </div>
+          <h2 class="headline">ระบบประสาท: สอดคล้องกัน</h2>
+          <p class="subtle">วิเคราะห์ความพร้อม การนอน HRV ภาระซ้อม ความล้า และความสม่ำเสมอด้านโภชนาการ</p>
+        </div>
+
+        <div class="section card pad coach-card">
+          <p>จากข้อมูลการฟื้นตัว วันนี้แนะนำ <b>Zone 2 แทน HYROX ความหนักสูง</b> ถ้าความเครียดเกิน 6 หรืออาการเจ็บเกิน 3</p>
+          <p class="eyebrow" style="margin-top:16px;">อินไซต์จากโค้ช - เมื่อสักครู่</p>
+        </div>
+
+        <div class="section grid-2">
+          <div class="card mini">
+            <div class="mini-top"><span class="mini-icon">⌁</span><span class="chip">Stable</span></div>
+            <div class="mini-label">ค่าฐาน HRV</div>
+            <div class="mini-value">78 ms</div>
+          </div>
+          <div class="card mini">
+            <div class="mini-top"><span class="mini-icon">◐</span><span class="chip amber">ดีมาก</span></div>
+            <div class="mini-label">หลับลึก</div>
+            <div class="mini-value">1h 42m</div>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">คำถามแนะนำ</p>
+          <div class="prompt-grid">
+            <button class="prompt" data-prompt-th="ทำไมวันนี้ readiness สูง?" data-prompt-en="Why is my readiness high today?">ทำไมวันนี้ readiness สูง?</button>
+            <button class="prompt" data-prompt-th="วันนี้ควรซ้อมอะไร?" data-prompt-en="What should I train today?">วันนี้ควรซ้อมอะไร?</button>
+            <button class="prompt" data-prompt-th="สัปดาห์นี้ลดความเสี่ยงบาดเจ็บอย่างไร?" data-prompt-en="How do I lower injury risk this week?">สัปดาห์นี้ลดความเสี่ยงบาดเจ็บอย่างไร?</button>
+            <button class="prompt" data-prompt-th="อธิบาย sleep กับ HRV ให้หน่อย" data-prompt-en="Explain my sleep and HRV.">อธิบาย sleep กับ HRV ให้หน่อย</button>
+          </div>
+        </div>
+
+        <div class="chatbar">
+          <input id="coachInput" placeholder="ถามโค้ชเกี่ยวกับข้อมูลร่างกายของคุณ...">
+          <button data-send aria-label="Send coach message">↑</button>
+        </div>
+      </section>
+
+      <section id="train" class="screen" data-title-th="ซ้อม" data-title-en="Train">
+        <div class="section card hero-card">
+          <p class="eyebrow">ความพร้อม Hybrid</p>
+          <div class="split">
+            <div>
+              <h2 class="headline">พลัง Threshold + ความคล่องตัว</h2>
+              <div class="chips">
+                <span class="chip">65 min</span>
+                <span class="chip amber">RPE cap 7</span>
+                <span class="chip">HYROX base</span>
+              </div>
+            </div>
+            <div style="font-size:54px; color:rgba(72,238,253,.55);">↯</div>
+          </div>
+        </div>
+
+        <div class="section grid-2">
+          <div class="card mini">
+            <div class="mini-label">VO2 Max</div>
+            <div class="mini-value">54.8</div>
+            <div class="mini-label">ml/kg/min</div>
+            <div class="bar"><i style="--w:72%"></i></div>
+          </div>
+          <div class="card mini">
+            <div class="mini-label">ดัชนีความแข็งแรง</div>
+            <div class="mini-value">142.5</div>
+            <div class="mini-label">Top 15% สาย hybrid</div>
+            <div class="bar"><i style="--w:68%; background:var(--green);"></i></div>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">บล็อกการซ้อม</p>
+          <div class="list">
+            <div class="item"><div class="item-icon">Run</div><div><h3>วิ่ง interval 1km</h3><p>คุม pace เดินพัก 90 วินาทีระหว่างรอบ</p></div><strong>x 6</strong></div>
+            <div class="item"><div class="item-icon">SB</div><div><h3>Sandbag lunges</h3><p>น้ำหนัก 20kg โฟกัสเข่ามั่นคงและ pace สม่ำเสมอ</p></div><strong>80m</strong></div>
+            <div class="item"><div class="item-icon">Row</div><div><h3>Row ergometer</h3><p>คุมหัวใจต่ำกว่า 150 bpm ใช้แรงให้เรียบ</p></div><strong>800m</strong></div>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">บันทึกการซ้อม</p>
+          <div class="grid-2">
+            <div class="field"><label>เวลา</label><input value="45 min"></div>
+            <div class="field"><label>RPE</label><input value="6/10"></div>
+          </div>
+          <div class="field"><label>อาการเจ็บ / โน้ต</label><textarea rows="3" placeholder="น่องซ้าย เข่า เท้า พลังงาน pace..."></textarea></div>
+          <button class="btn" style="width:100%; margin-top:16px;" data-save="บันทึกการซ้อมแล้ว">บันทึกการซ้อม</button>
+        </div>
+      </section>
+
+      <section id="body" class="screen" data-title-th="ร่างกาย" data-title-en="Body">
+        <div class="section card hero-card" style="text-align:center;">
+          <p class="eyebrow">ประเมินอายุชีวภาพ</p>
+          <div class="ring" style="--value:82; width:236px; margin:18px auto;">
+            <div class="ring-inner" style="width:184px;"><strong style="font-size:48px; color:var(--cyan);">38.4</strong><span>Chrono 45</span></div>
+          </div>
+          <p class="subtle">แนวโน้มอายุชีวภาพกำลังดีขึ้น ใช้เพื่อการโค้ชและติดตามทิศทาง ไม่ใช่การวินิจฉัยโรค</p>
+        </div>
+
+        <div class="section grid-2">
+          <div class="card mini">
+            <div class="mini-label">คะแนนเมตาบอลิก</div>
+            <div class="mini-value">92</div>
+            <div class="bar"><i style="--w:92%"></i></div>
+          </div>
+          <div class="card mini">
+            <div class="mini-label">ไขมันช่องท้อง</div>
+            <div class="mini-value">8</div>
+            <div class="mini-label">กำลังดีขึ้น</div>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <div class="split">
+            <h2 style="margin:0;">เส้นทาง Vitality</h2>
+            <span class="chip">1 ปี</span>
+          </div>
+          <div class="line-chart" aria-label="Vitality path chart">
+            <svg viewBox="0 0 360 126" preserveAspectRatio="none">
+              <path d="M0 78 C45 65 78 82 118 88 S198 103 226 70 S290 16 360 36" fill="none" stroke="#48eefd" stroke-width="2.4"/>
+              <path d="M0 78 C45 65 78 82 118 88 S198 103 226 70 S290 16 360 36 L360 126 L0 126 Z" fill="rgba(72,238,253,.05)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">บันทึกองค์ประกอบร่างกาย</p>
+          <div class="grid-2">
+            <div class="field"><label>น้ำหนัก</label><input value="74.2 kg"></div>
+            <div class="field"><label>ไขมัน</label><input value="18.4%"></div>
+            <div class="field"><label>มวลกล้ามเนื้อ</label><input value="58.6 kg"></div>
+            <div class="field"><label>รอบเอว</label><input value="84 cm"></div>
+          </div>
+          <button class="btn" style="width:100%; margin-top:16px;" data-save="บันทึกร่างกายแล้ว">บันทึกร่างกาย</button>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">บันทึกโภชนาการเพื่อฟื้นตัว</p>
+          <div class="grid-2">
+            <div class="stat-box"><div class="mini-label">คะแนนโปรตีน</div><div class="mini-value">86</div><div class="bar"><i style="--w:86%"></i></div></div>
+            <div class="stat-box"><div class="mini-label">น้ำในร่างกาย</div><div class="mini-value">72</div><div class="bar"><i style="--w:72%; background:var(--amber);"></i></div></div>
+          </div>
+          <div class="field"><label>โน้ตมื้ออาหาร</label><textarea rows="3" placeholder="โปรตีน ไฟเบอร์ น้ำ อาหารแปรรูป..."></textarea></div>
+          <button class="btn" style="width:100%; margin-top:16px;" data-save="บันทึกโภชนาการแล้ว">บันทึกโภชนาการ</button>
+        </div>
+      </section>
+
+      <section id="profile" class="screen" data-title-th="ข้อมูลสุขภาพ" data-title-en="Health">
+        <div class="section card hero-card">
+          <p class="eyebrow">โปรไฟล์สุขภาพรายบุคคล</p>
+          <h2 class="headline">ใส่ข้อมูลพื้นฐาน เพื่อให้โค้ชแนะนำได้แม่นขึ้น</h2>
+          <p class="subtle">ข้อมูลนี้ใช้เป็นบริบทสำหรับ readiness, biological trend, training plan และ injury prevention ใน MVP</p>
+        </div>
+
+        <form id="healthProfile">
+          <div class="section card pad">
+            <p class="eyebrow">ข้อมูลส่วนตัว</p>
+            <div class="grid-2">
+              <div class="field"><label>ชื่อ</label><input name="name" value="Art"></div>
+              <div class="field"><label>อายุ</label><input name="age" value="45" inputmode="numeric"></div>
+              <div class="field"><label>เพศ</label><select name="sex"><option>ชาย</option><option>หญิง</option><option>ไม่ระบุ</option></select></div>
+              <div class="field"><label>ระดับฟิตเนส</label><select name="fitness"><option>เริ่มต้น</option><option selected>กลาง</option><option>สูง</option></select></div>
+              <div class="field"><label>ส่วนสูง</label><input name="height" value="175 cm"></div>
+              <div class="field"><label>น้ำหนัก</label><input name="weight" value="74.2 kg"></div>
+            </div>
+          </div>
+
+          <div class="section card pad">
+            <p class="eyebrow">เป้าหมายหลัก</p>
+            <div class="field">
+              <label>เลือกเป้าหมาย</label>
+              <select name="goal">
+                <option selected>เตรียม HYROX + ลด biological age</option>
+                <option>ลดไขมันช่องท้อง</option>
+                <option>เพิ่ม VO2max</option>
+                <option>นอนดีขึ้นและลดความเครียด</option>
+                <option>กลับมาซ้อมหลังบาดเจ็บ</option>
+              </select>
+            </div>
+            <div class="field"><label>เป้าหมายเฉพาะ</label><textarea name="goalNote" rows="3">อยากซ้อม HYROX อย่างปลอดภัย ลดไขมัน และรักษามวลกล้ามเนื้อ</textarea></div>
+          </div>
+
+          <div class="section card pad">
+            <p class="eyebrow">ข้อจำกัดและความเสี่ยง</p>
+            <div class="grid-2">
+              <div class="field"><label>ความดัน</label><input name="bp" value="118/76"></div>
+              <div class="field"><label>Resting HR</label><input name="rhr" value="48 bpm"></div>
+              <div class="field"><label>HRV baseline</label><input name="hrv" value="78 ms"></div>
+              <div class="field"><label>VO2max</label><input name="vo2" value="54.8"></div>
+            </div>
+            <div class="field"><label>โรคประจำตัว / ยา / ข้อควรระวัง</label><textarea name="medical" rows="3" placeholder="เช่น ความดัน เบาหวาน ยาที่ใช้ หรือข้อจำกัดจากแพทย์"></textarea></div>
+            <div class="field"><label>อาการบาดเจ็บเดิม</label><textarea name="injury" rows="3">น่องซ้ายตึงหลังวิ่งเร็ว ระวัง plantar fascia เวลา volume วิ่งสูง</textarea></div>
+          </div>
+
+          <div class="section card pad">
+            <p class="eyebrow">ค่าตรวจสุขภาพล่าสุด</p>
+            <div class="grid-2">
+              <div class="field"><label>LDL</label><input name="ldl" placeholder="mg/dL"></div>
+              <div class="field"><label>HDL</label><input name="hdl" placeholder="mg/dL"></div>
+              <div class="field"><label>Triglyceride</label><input name="tg" placeholder="mg/dL"></div>
+              <div class="field"><label>Glucose</label><input name="glucose" placeholder="mg/dL"></div>
+              <div class="field"><label>ALT</label><input name="alt" placeholder="U/L"></div>
+              <div class="field"><label>Uric acid</label><input name="uric" placeholder="mg/dL"></div>
+            </div>
+            <p class="subtle" style="margin:14px 0 0;">AI จะใช้ข้อมูลนี้เพื่ออธิบายแนวโน้มและความเสี่ยงเท่านั้น ไม่ใช้แทนการวินิจฉัยหรือคำแนะนำจากแพทย์</p>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn secondary" type="button" data-go="today">กลับ</button>
+            <button class="btn" type="submit">บันทึกข้อมูลสุขภาพ</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="report" class="screen" data-title-th="รายงาน" data-title-en="Weekly">
+        <div class="section card hero-card">
+          <p class="eyebrow">รายงาน AI รายสัปดาห์</p>
+          <h2 class="headline">การฟื้นตัวดีขึ้น แต่ภาระซ้อมใกล้ขอบบน</h2>
+          <p class="subtle">คำแนะนำ: คง Zone 2 สองครั้ง strength หนึ่งครั้ง HYROX skill หนึ่งวัน และพักเต็มหนึ่งวัน</p>
+        </div>
+
+        <div class="section card pad">
+          <p class="eyebrow">สัปดาห์นี้</p>
+          <div class="list">
+            <div class="item"><div class="item-icon">↑</div><div><h3>แนวโน้มฟื้นตัว</h3><p>HRV นิ่งขึ้น และ resting HR ยังต่ำ</p></div><strong>ดี</strong></div>
+            <div class="item"><div class="item-icon">Z2</div><div><h3>ภาระซ้อม</h3><p>กระตุ้นการพัฒนาได้ดี แต่หลีกเลี่ยงวันหนักติดกัน</p></div><strong>สูง</strong></div>
+            <div class="item"><div class="item-icon">P</div><div><h3>โภชนาการ</h3><p>โปรตีนสม่ำเสมอ แต่น้ำพลาดเป้าสองครั้ง</p></div><strong>82%</strong></div>
+            <div class="item"><div class="item-icon">!</div><div><h3>ความเสี่ยงบาดเจ็บ</h3><p>ระวังน่องซ้ายตึงหลัง run intervals</p></div><strong>กลาง</strong></div>
+          </div>
+        </div>
+
+        <button class="btn" style="width:100%;" data-go="today">กลับหน้าวันนี้</button>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="เมนูหลัก">
+      <button class="active" data-tab="today"><b>⌁</b><span data-nav-key="today">วันนี้</span></button>
+      <button data-tab="recovery"><b>▣</b><span data-nav-key="recovery">ฟื้นตัว</span></button>
+      <button data-tab="coach"><b>✦</b><span data-nav-key="coach">โค้ช</span></button>
+      <button data-tab="train"><b>⚒</b><span data-nav-key="train">ซ้อม</span></button>
+      <button data-tab="body"><b>▰</b><span data-nav-key="body">ร่างกาย</span></button>
+    </nav>
+
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const tabs = [...document.querySelectorAll("[data-tab]")];
+    const title = document.querySelector(".logo");
+    const toast = document.querySelector("#toast");
+    const langButtons = [...document.querySelectorAll("[data-lang]")];
+    let currentLang = "th";
+
+    const navText = {
+      th: {
+        today: "วันนี้",
+        recovery: "ฟื้นตัว",
+        coach: "โค้ช",
+        train: "ซ้อม",
+        body: "ร่างกาย"
+      },
+      en: {
+        today: "Today",
+        recovery: "Recovery",
+        coach: "Coach",
+        train: "Train",
+        body: "Body"
+      }
+    };
+
+    const uiText = {
+      th: {
+        reportLabel: "เปิดรายงานรายสัปดาห์",
+        profileLabel: "เปิดโปรไฟล์สุขภาพ",
+        profileEditLabel: "แก้ไขข้อมูลสุขภาพ",
+        promptAdded: "เพิ่มคำถามให้โค้ชแล้ว",
+        coachDrafted: "เตรียมข้อความหาโค้ชแล้ว",
+        coachEmpty: "ถามโค้ชเกี่ยวกับข้อมูลร่างกายได้เลย",
+        coachPlaceholder: "ถามโค้ชเกี่ยวกับข้อมูลร่างกายของคุณ...",
+        profileSaved: "บันทึกข้อมูลสุขภาพแล้ว"
+      },
+      en: {
+        reportLabel: "Open weekly report",
+        profileLabel: "Open health profile",
+        profileEditLabel: "Edit health profile",
+        promptAdded: "Prompt added to Coach",
+        coachDrafted: "Coach message drafted",
+        coachEmpty: "Ask Coach anything about your data",
+        coachPlaceholder: "Ask Coach about your longevity data...",
+        profileSaved: "Health profile saved"
+      }
+    };
+
+    function getProfileData() {
+      const stored = localStorage.getItem("reageHealthProfile");
+      if (!stored) return null;
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return null;
+      }
+    }
+
+    function updateProfileSummary(data) {
+      if (!data) return;
+      const summary = document.querySelector("#profileSummary");
+      const name = data.name || "User";
+      const age = data.age || "-";
+      const goal = data.goal || "เป้าหมายสุขภาพ";
+      summary.textContent = `${name}, ${age} ปี - ${goal}`;
+      document.querySelector(".avatar").textContent = name.trim().charAt(0).toUpperCase() || "A";
+    }
+
+    function hydrateProfileForm() {
+      const data = getProfileData();
+      if (!data) return;
+      const form = document.querySelector("#healthProfile");
+      Object.entries(data).forEach(([key, value]) => {
+        const field = form.elements[key];
+        if (field) field.value = value;
+      });
+      updateProfileSummary(data);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1700);
+    }
+
+    function showScreen(id) {
+      screens.forEach(screen => screen.classList.toggle("active", screen.id === id));
+      tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.tab === id));
+      const screen = document.getElementById(id);
+      title.textContent = screen ? screen.dataset[`title${currentLang === "th" ? "Th" : "En"}`] : "ReAge";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      langButtons.forEach(button => button.classList.toggle("active", button.dataset.lang === lang));
+      document.querySelectorAll("[data-nav-key]").forEach(label => {
+        label.textContent = navText[lang][label.dataset.navKey];
+      });
+      document.querySelector("[data-action='report']").setAttribute("aria-label", uiText[lang].reportLabel);
+      document.querySelector("[data-profile='top']").setAttribute("aria-label", uiText[lang].profileLabel);
+      document.querySelector("[data-profile='edit']").setAttribute("aria-label", uiText[lang].profileEditLabel);
+      document.querySelector("#coachInput").placeholder = uiText[lang].coachPlaceholder;
+      const activeScreen = screens.find(screen => screen.classList.contains("active"));
+      title.textContent = activeScreen ? activeScreen.dataset[`title${lang === "th" ? "Th" : "En"}`] : "ReAge";
+    }
+
+    document.addEventListener("click", event => {
+      const tab = event.target.closest("[data-tab]");
+      const go = event.target.closest("[data-go]");
+      const save = event.target.closest("[data-save]");
+      const checkin = event.target.closest("[data-checkin]");
+      const prompt = event.target.closest("[data-prompt-th]");
+      const report = event.target.closest("[data-action='report']");
+      const send = event.target.closest("[data-send]");
+      const lang = event.target.closest("[data-lang]");
+      const profile = event.target.closest("[data-profile]");
+
+      if (tab) showScreen(tab.dataset.tab);
+      if (go) showScreen(go.dataset.go);
+      if (save) showToast(save.dataset.save);
+      if (checkin) document.querySelector("#soreness").focus();
+      if (prompt) {
+        document.querySelector("#coachInput").value = prompt.dataset[currentLang === "th" ? "promptTh" : "promptEn"];
+        showToast(uiText[currentLang].promptAdded);
+      }
+      if (report) showScreen("report");
+      if (profile) showScreen("profile");
+      if (send) {
+        const input = document.querySelector("#coachInput");
+        showToast(input.value ? uiText[currentLang].coachDrafted : uiText[currentLang].coachEmpty);
+      }
+      if (lang) setLanguage(lang.dataset.lang);
+    });
+
+    document.querySelector("#healthProfile").addEventListener("submit", event => {
+      event.preventDefault();
+      const formData = new FormData(event.currentTarget);
+      const profile = Object.fromEntries(formData.entries());
+      localStorage.setItem("reageHealthProfile", JSON.stringify(profile));
+      updateProfileSummary(profile);
+      showToast(uiText[currentLang].profileSaved);
+      showScreen("today");
+    });
+
+    ["soreness", "stress", "pain"].forEach(id => {
+      const input = document.getElementById(id);
+      const output = document.getElementById(id + "Out");
+      input.addEventListener("input", () => {
+        output.textContent = input.value;
+        const pain = Number(document.getElementById("pain").value);
+        const stress = Number(document.getElementById("stress").value);
+        const soreness = Number(document.getElementById("soreness").value);
+        const readiness = Math.max(40, 94 - pain * 4 - stress * 2 - soreness * 2);
+        document.getElementById("readyValue").textContent = readiness;
+      });
+    });
+
+    setLanguage("th");
+    hydrateProfileForm();
+  </script>
+</body>
+</html>
